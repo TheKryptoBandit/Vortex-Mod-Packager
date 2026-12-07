@@ -3,6 +3,7 @@
 A lightweight **Desktop GUI + CLI** tool that helps mod authors package, validate, simulate, and FOMOD-enable mods for **Vortex Mod Manager** before uploading to Nexus Mods or GitHub.
 
 - **Nexus Mods Page:** https://www.nexusmods.com/site/mods/2689
+- **GitHub Repository:** https://github.com/TheKryptoBandit/Vortex-Mod-Packager
 - **Privacy & Security:** Runs 100% locally (`127.0.0.1`) with zero telemetry, zero external runtime dependencies, and no outbound network requests.
 
 ## Key Features
