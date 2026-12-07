@@ -1,0 +1,38 @@
+{
+  "name": "vortex-mod-packager",
+  "version": "1.0.0",
+  "description": "General Vortex mod packaging, layout auto-fixer, FOMOD wizard generator, Vortex installer simulator, and Nexus ToS pre-flight validator (Desktop GUI + CLI).",
+  "type": "module",
+  "main": "src/core/packager.js",
+  "bin": {
+    "vmp": "./bin/vmp.js"
+  },
+  "scripts": {
+    "start": "node bin/vmp.js gui",
+    "gui": "node bin/vmp.js gui",
+    "cli": "node bin/vmp.js",
+    "build:exe": "node scripts/build-exe.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "vortex",
+    "nexusmods",
+    "modding",
+    "fomod",
+    "packager",
+    "validator",
+    "shadow-of-war",
+    "skyrim",
+    "cyberpunk2077",
+    "baldursgate3"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "postject": "^1.0.0-alpha.6",
+    "rcedit": "^5.0.2"
+  }
+}

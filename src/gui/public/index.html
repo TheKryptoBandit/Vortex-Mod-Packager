@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vortex Mod Packager</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="/logo.png" alt="Vortex Mod Packager" class="brand-logo" />
+        <div>
+          <h1>Vortex Mod Packager</h1>
+          <p class="subtitle">Auto-Layout &bull; FOMOD Wizard &bull; Vortex Simulator &bull; Nexus ToS Validator</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnLoadManifest" class="btn btn-ghost">Load Manifest</button>
+        <button id="btnSaveManifest" class="btn btn-ghost">Save Manifest</button>
+        <button id="btnAnalyze" class="btn btn-secondary">Validate &amp; Simulate</button>
+        <button id="btnBuild" class="btn btn-primary">Build Vortex .zip</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="package">1. Source &amp; Auto-Layout</button>
+      <button class="tab" data-tab="validate">2. Simulator &amp; Validator <span id="badgeValidation" class="badge badge-muted">—</span></button>
+      <button class="tab" data-tab="fomod">3. FOMOD Wizard Builder</button>
+      <button class="tab" data-tab="release">4. Release, README &amp; Local Extensions</button>
+    </nav>
+
+    <main class="content">
+      <!-- TAB 1: SOURCE & AUTO-LAYOUT -->
+      <section id="tab-package" class="tab-panel active">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Mod Source &amp; Metadata</h2>
+            <div id="dropZone" class="dropzone">
+              <div class="dropzone-icon">📦</div>
+              <div class="dropzone-text">
+                <strong>Drag &amp; drop a mod folder or .zip here</strong>
+                <span>or choose a folder / archive on disk below</span>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <label>Source Folder or .zip</label>
+              <div class="input-group">
+                <input id="sourceDir" type="text" placeholder="C:\Path\To\Your\ModFolder or archive.zip" />
+                <button id="btnPickFolder" class="btn btn-secondary">Folder…</button>
+                <button id="btnPickFile" class="btn btn-ghost">.zip…</button>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <label>Game Profile</label>
+              <select id="gameProfile"></select>
+              <small id="profileDesc" class="hint"></small>
+            </div>
+
+            <div class="grid-2 compact">
+              <div class="field-row">
+                <label>Mod Name</label>
+                <input id="modName" type="text" placeholder="My Awesome Mod" />
+              </div>
+              <div class="field-row">
+                <label>Version</label>
+                <input id="modVersion" type="text" value="1.0.0" placeholder="1.0.0" />
+              </div>
+            </div>
+
+            <div class="grid-2 compact">
+              <div class="field-row">
+                <label>Author</label>
+                <input id="modAuthor" type="text" placeholder="Your Nexus / GitHub handle" />
+              </div>
+              <div class="field-row">
+                <label>License</label>
+                <input id="modLicense" type="text" value="MIT" placeholder="MIT / All Rights Reserved" />
+              </div>
+            </div>
+
+            <div class="field-row">
+              <label>Output Folder</label>
+              <div class="input-group">
+                <input id="outputDir" type="text" placeholder="C:\Users\...\Downloads" />
+                <button id="btnPickOut" class="btn btn-ghost">Browse…</button>
+              </div>
+            </div>
+
+            <div class="grid-2 compact">
+              <div class="field-row">
+                <label>Force Target Subfolder (Optional)</label>
+                <input id="targetSubdir" type="text" placeholder="Auto (e.g. x64 or Data)" />
+              </div>
+              <div class="field-row">
+                <label>Release Filename Pattern</label>
+                <input id="outputPattern" type="text" value="{safeName}-v{version}-Vortex.zip" />
+              </div>
+            </div>
+
+            <div class="toggles">
+              <label class="checkbox"><input id="preserveEmptyDirs" type="checkbox" checked /> Preserve empty directories (.gitkeep)</label>
+              <label class="checkbox"><input id="includeReadme" type="checkbox" checked /> Auto-generate README.txt</label>
+              <label class="checkbox"><input id="includeChangelog" type="checkbox" /> Include CHANGELOG.md</label>
+              <label class="checkbox warn-check"><input id="allowProtected" type="checkbox" /> Personal local build (allow protected game DLLs — do NOT upload to Nexus)</label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header-inline">
+              <h2>Planned Vortex Archive Layout</h2>
+              <span id="detectedPill" class="pill">Waiting for source…</span>
+            </div>
+
+            <div id="layoutActions" class="info-banner hidden"></div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Packaged ZIP Path</th>
+                    <th>Source / Origin</th>
+                    <th>Size</th>
+                  </tr>
+                </thead>
+                <tbody id="layoutTableBody">
+                  <tr><td colspan="3" class="empty-cell">Select or drop a mod folder to preview its Vortex-ready archive layout.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SIMULATOR & VALIDATOR -->
+      <section id="tab-validate" class="tab-panel">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Pre-Flight Validation &amp; Nexus ToS Checks</h2>
+            <div id="validationSummary" class="summary-bar">Run "Validate &amp; Simulate" to check for fallback traps, layout errors, and copyrighted binaries.</div>
+            <div id="issuesList" class="issues-list"></div>
+          </div>
+
+          <div class="card">
+            <h2>Vortex Installer Simulation</h2>
+            <div id="simMeta" class="sim-meta">
+              <div class="meta-box"><span>Matched Installer</span><strong id="simInstaller">—</strong></div>
+              <div class="meta-box"><span>Assigned Mod Type</span><strong id="simModType">—</strong></div>
+              <div class="meta-box"><span>Deploy Target Path</span><strong id="simTarget">—</strong></div>
+            </div>
+            <h3 class="subhead">Simulated Deployed Files in Game Directory</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Final Deployed Path</th>
+                  </tr>
+                </thead>
+                <tbody id="deployTableBody">
+                  <tr><td class="empty-cell">No simulation run yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: FOMOD WIZARD BUILDER -->
+      <section id="tab-fomod" class="tab-panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header-inline">
+              <h2>FOMOD Wizard Configuration</h2>
+              <label class="checkbox"><input id="fomodEnabled" type="checkbox" /> <strong>Enable FOMOD Installer</strong></label>
+            </div>
+            <p class="hint">Generate spec-compliant <code>fomod/info.xml</code> and <code>fomod/ModuleConfig.xml</code> so Vortex guides users through options, presets, and patches.</p>
+
+            <div class="grid-2 compact">
+              <div class="field-row">
+                <label>FOMOD Title (moduleName)</label>
+                <input id="fomodModuleName" type="text" placeholder="Defaults to Mod Name" />
+              </div>
+              <div class="field-row">
+                <label>Banner Image Path (Optional)</label>
+                <input id="fomodBanner" type="text" placeholder="fomod/banner.png" />
+              </div>
+            </div>
+
+            <div class="section-bar">
+              <h3>Required Core Files (Always Installed)</h3>
+              <button id="btnAddRequired" class="btn btn-sm btn-secondary">+ Add Required</button>
+            </div>
+            <div id="requiredFilesList" class="builder-list"></div>
+
+            <div class="section-bar">
+              <h3>Install Steps &amp; Option Groups</h3>
+              <div class="btn-row">
+                <button id="btnAutoFomodFromDirs" class="btn btn-sm btn-ghost">Auto-Fill from Top Folders</button>
+                <button id="btnAddStep" class="btn btn-sm btn-secondary">+ Add Step</button>
+              </div>
+            </div>
+            <div id="fomodStepsList" class="builder-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header-inline">
+              <h2>Live ModuleConfig.xml Preview</h2>
+              <button id="btnRefreshFomod" class="btn btn-sm btn-secondary">Validate XML</button>
+            </div>
+            <pre id="fomodXmlPreview" class="code-preview">Enable FOMOD to generate and preview fomod/ModuleConfig.xml…</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: RELEASE & LOCAL EXTENSIONS -->
+      <section id="tab-release" class="tab-panel">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Release Metadata &amp; Output</h2>
+            <div class="field-row">
+              <label>Homepage / Nexus / GitHub URL</label>
+              <input id="modWebsite" type="text" placeholder="https://www.nexusmods.com/..." />
+            </div>
+            <div class="field-row">
+              <label>Mod Description (for README &amp; FOMOD info.xml)</label>
+              <textarea id="modDescription" rows="4" placeholder="Short summary of what your mod does..."></textarea>
+            </div>
+            <div class="field-row">
+              <label>Requirements (one per line)</label>
+              <textarea id="modRequirements" rows="3" placeholder="Middle-Earth-Mod-Loader&#10;Shadow of War Packet Loader"></textarea>
+            </div>
+
+            <div id="buildResultBox" class="build-result hidden">
+              <div id="buildResultText"></div>
+              <button id="btnRevealOutput" class="btn btn-secondary">Show in Explorer</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Locally Installed Vortex Extensions</h2>
+            <p class="hint">Auto-discovered from <code>%APPDATA%\Vortex\plugins</code> on this PC for reference.</p>
+            <div id="localExtensionsList" class="ext-list">Scanning…</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
